@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Visitas</title>
+</head>
+<body>
+<h1>Listado de Visitas</h1>
+<div id="Visitas"></div>
+
+<script>
+const contenedor = document.getElementById('Visitas');
+const token = sessionStorage.getItem('access');
+
+fetch('/api/visita/', {
+    headers: { 'Authorization': `Bearer ${token}` }
+})
+.then(res=>res.json())
+.then(data=>{
+    const resultados = data.results ? data.results : data;
+    resultados.forEach(item=>{
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <h2>${item.nombre}</h2>
+            <p>RUT: ${item.rut}</p>
+            <p>Motivo: ${item.motivo_visita}</p>
+            <p>Entrada: ${item.hora_entrada}</p>
+            <p>Salida: ${item.hora_salida}</p>
+            <p>Fecha: ${item.fecha}</p>
+            <hr>
+        `;
+        contenedor.appendChild(div);
+    });
+})
+.catch(err=>contenedor.innerHTML='Error: '+err);
+</script>
+</body>
+</html>

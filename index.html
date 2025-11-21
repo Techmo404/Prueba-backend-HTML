@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+</head>
+<body>
+<h1>Login</h1>
+<form onsubmit="handleSubmit(event)">
+    <label>Usuario:</label>
+    <input id="username" required><br>
+    <label>Contraseña:</label>
+    <input type="password" id="password" required><br>
+    <button type="submit">Iniciar sesión</button>
+</form>
+
+<script>
+function handleSubmit(e){
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    fetch('/api/token/', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({username,password})
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error("Credenciales incorrectas");
+        }
+        return res.json();
+    })
+    .then(data=>{
+        sessionStorage.setItem('access', data.access);
+        sessionStorage.setItem('refresh', data.refresh);
+
+        alert('Inicio de sesión exitoso');
+        window.location.href = '/visitas';
+    })
+    .catch(err=>{
+        console.error('Error:', err);
+        alert("Error al iniciar sesión: " + err.message);
+    });
+}
+</script>
+</body>
+</html>
